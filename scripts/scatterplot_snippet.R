@@ -1,0 +1,1 @@
+plot(x, y, main = "Scatter Plot", xlab = "X-axis", ylab = "Y-axis")

@@ -1,0 +1,158 @@
+---
+title: "dsa 2050"
+author: "stephen 667917"
+date: "2025-03-10"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Class Project  STA 2050 Spring 2025
+
+The objective of this project is to fit a linear regression model with training data and to make predictions with the test data. The task has following major steps:
+i.	Data generation and preparation 
+ii.	Partitioning data to training and testing data
+iii.	Fitting linear regression model with training data 
+iv.	Performing residual analysis of the fitted model 
+v.	Making predictions with the testing data
+
+
+## 1.	Creating two quantitative variables age and BMI(Body Mass Index)
+```{r}
+#Generating age from 0 to 99 with random sample of size 1000
+age <- sample(0:99,1000,replace = T)
+age
+
+#Generating BMI from 10 to 40 with random sample of size 1000
+BMI <- sample(10:40,1000,replace = T)
+BMI
+
+```
+
+## 2.	Creating binary variable sex. Random sampling is done for ‘sex’ variable also of size 1000. It is a binary variable, 1 for male,    0 for female.
+```{r}
+# Generating sex
+sex <- sample(0:1,1000,replace = T)
+sex
+```
+
+## 3.	Creating a data frame df for four variables SN, BMI, Age and Sex
+```{r}
+         #Creating data frame named 'df' for for four variables
+df <- data.frame(SN = seq(1:1000),BMI = BMI,Age = age,Sex=sex)
+head(df)
+
+```
+
+## 4.	Splitting the data into train and test data.
+
+```{r}
+#Setting seed as class roll number i.e 9
+set.seed(9)
+
+#Partitioning whole data into 2 subset with probability 80 % and 20 %
+ind = sample(2,nrow(df),replace = T,prob = c(0.8,0.2))
+
+#Separating training and testing data
+train <- df[ind==1,]
+test <- df[ind==2,]
+
+```
+The total data in the data frame is partitioned into 2 subsets by random sample training and testing data. The purpose of training data is we fit the model with the training data and then testing data is used to test the accuracy of the model built. Thus, here also data is partitioned into training and testing data.
+
+
+## 5.	Fitting linear regression model with BMI as dependent variable and age and sex as preditors
+
+```{r}
+linear_model <- lm(BMI ~ Age+Sex,data=train)
+summary(linear_model)
+
+```
+Linear regression is fitted in the training data using ‘lm()’ function with BMI as response variable and the summary is viewed. dependent variable is BMI and the independent variable is Age and Sex
+
+y_hart = ß0 + ß1•x1 + ß2•x2 + £
+
+y_hart = 24.462173 + 0.002668 • x1 + 0.853144 • x2 + £
+
+the model is not a good fit since the coefficient of determination is less that o.5 and R adjusted is real close to 0 instead of being close to 1.
+
+
+
+## 6.  Residuals Analysis
+The residuals analysis is described by the ‘LINE’ test. It checks for the validation of the results. LINE test stands for: L - Linearity of residuals I - Independence of residuals N - Normality of residuals E - Equal variance of residuals
+  It consists of two types of testing:  Graphical  and Calculation
+The graphical methods is considered as the suggestive method only, the calculation method is considered as the confirmative one.
+
+a)	Linearity of the residuals
+```{r}
+#If the LOESS line lies in the zero line of the y-axis then residuals are linear
+plot(linear_model,which = 1,col = "red")
+#If the mean of the residuals is zero then the residuals are linear
+summary(linear_model$residuals)
+
+```
+since the mean of the residues is 0 the residues follow a linear 
+
+b)	Independence or residuals(autocorrelation).For the independence, autocorrelation is checked, if the autocorrelation plot shows 'ups' and 'downs' bars on x-axis then no autocorrelation
+```{r}
+
+acf(linear_model$residuals)
+
+```
+Since there are lines going up and down on the line on the graph, there is no autocoreelation.(check for the real explanation)
+
+c)	Normality of residuals. For the normality Shapiro-Wilk test is performed. If the p-value > 0.05, it can be concluded that residuals follow the normal distribution
+```{r}
+plot(linear_model,which = 2,col = "red")
+
+#or
+
+shapiro.test(linear_model$residuals)
+
+```
+The P-value is very small. A low p-value (typically ≤ 0.05) indicates the data deviates significantly from a normal distribution, rejecting the null hypothesis of normality, while a high p-value suggests the data is normally distributed. Therefore we conclude that the residue doesn’t follow a normal distribution, and we reject the null hypothesis of normality.
+
+d)	Equal variance(homoscedasticity) of residuals. Here the scatterplot of standardize residuals (y-axis) and standardized predicted values (x-axis) is observered. If the values are distributed randomly i.e if the plot doesn't show any pattern then it is considered as homoscedasticity
+```{r}
+plot(linear_model,which = 3, col = "red")
+
+```
+## Checking for Homoscedasticity (Constant Variance)
+
+Ideally, the red line should be flat and the points should be randomly scattered without any clear pattern.
+In your case, the points seem clustered at two ends (suggesting some heteroscedasticity or issues with how the model fits different groups of data).
+
+## Potential Issues
+Heteroscedasticity: If the residual spread increases or decreases as fitted values change, it means your model may violate the assumption of constant variance.
+Model Fit Issues: The clustering suggests that there might be some categorical effects (e.g., Sex affecting BMI in a non-linear way).
+Outliers: Any extreme points could indicate influential data points affecting the model.
+
+
+7.	Using model to make prediction of test data
+```{r}
+predict_test <- predict(linear_model,test)
+#Getting R2, MSE and RMSE For training data
+predict_test <- predict(linear_model,test)
+data.frame(R2 = R2(predict_test,test$BMI),
+    MSE = mean((predict_test - test$BMI)^2),
+                  RMSE = RMSE(predict_test,test$BMI))
+```
+R² (R-Squared) = 0.0253 (~2.53%)
+
+R² measures how much of the variance in BMI is explained by the model (Age + Sex).
+A very low R² (close to 0) indicates that the model does not explain much of the variance in BMI.
+This suggests that Age and Sex alone are not strong predictors of BMI, and other variables may be more relevant.
+MSE (Mean Squared Error) = 79.18
+
+MSE represents the average squared difference between predicted and actual BMI values.
+A lower MSE is better, but without a baseline, it’s hard to judge this number.
+Given the low R², this error might indicate that the model is making poor predictions.
+RMSE (Root Mean Squared Error) = 8.90
+
+RMSE is the square root of MSE, making it easier to interpret in the same unit as BMI.
+This means that, on average, the model’s BMI predictions are off by about 8.9 BMI units, which seems quite large.
+
+
+

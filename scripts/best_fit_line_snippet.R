@@ -1,0 +1,1 @@
+fit <- lm(mpg ~ wt, data = mtcars)
